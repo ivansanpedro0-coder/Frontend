@@ -5,6 +5,8 @@ const BASE =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ||
   "http://localhost:3000";
 
+export const TAB_SESSION_KEY = "sto_rosario_tab_session";
+
 export class ApiError extends Error {
   status: number;
   details: string[];
@@ -17,9 +19,8 @@ export class ApiError extends Error {
   }
 }
 
-// App.tsx registers a function here. It is called whenever the server says
-// "401 - you are not logged in (any more)", so the app can show the login page.
 let onUnauthorized: (() => void) | null = null;
+
 export const setUnauthorizedHandler = (fn: (() => void) | null) => {
   onUnauthorized = fn;
 };
@@ -30,13 +31,20 @@ export async function request<T>(
 ): Promise<T> {
   let res: Response;
 
+  const tabSessionId =
+    typeof sessionStorage !== "undefined"
+      ? sessionStorage.getItem(TAB_SESSION_KEY)
+      : null;
+
   try {
     res = await fetch(`${BASE}${path}`, {
       ...options,
-      // Send the login cookie with every request (required for cookie login).
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...(tabSessionId
+          ? { "X-Tab-Session": tabSessionId }
+          : {}),
         ...(options.headers || {}),
       },
     });
@@ -56,11 +64,10 @@ export async function request<T>(
   }
 
   if (!res.ok) {
-    // Login/me/logout handle their own 401s; for everything else a 401 means
-    // "session ended", so send the user back to the login page.
     if (res.status === 401 && !path.startsWith("/api/auth/")) {
       onUnauthorized?.();
     }
+
     throw new ApiError(
       res.status,
       body?.message || `Request failed (${res.status})`,

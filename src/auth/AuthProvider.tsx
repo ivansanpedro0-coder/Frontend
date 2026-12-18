@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import * as authApi from "../api/auth";
@@ -20,19 +21,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus("unauthenticated");
   }, []);
 
-  // Asks the server "who am I?". Used when the page loads/refreshes.
   const checkSession = useCallback(
     async (endedMessage = "") => {
       try {
         const me = await authApi.getCurrentUser();
+
         setUser(me);
         setErrorMessage("");
         setStatus("authenticated");
-      } catch (e) {
-        if (e instanceof ApiError && e.status === 401) {
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
           signedOut(endedMessage);
         } else {
-          setErrorMessage(e instanceof Error ? e.message : "Could not check your session.");
+          setErrorMessage(
+            error instanceof Error
+              ? error.message
+              : "Could not check your session."
+          );
           setStatus("error");
         }
       }
@@ -40,18 +45,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [signedOut]
   );
 
-  // Page load / refresh: is the cookie still valid?
+  // Check authentication when the page loads or refreshes.
   useEffect(() => {
-    // Fetch-on-load: the state updates happen after the server answers.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void checkSession();
   }, [checkSession]);
 
-  // Any protected request that returns 401 sends the user back to login.
+  // Handle unauthorized requests.
   useEffect(() => {
     setUnauthorizedHandler(() => signedOut(SESSION_ENDED));
-    return () => setUnauthorizedHandler(null);
+
+    return () => {
+      setUnauthorizedHandler(null);
+    };
   }, [signedOut]);
+
+  // Send a heartbeat every 5 seconds while authenticated.
+  useEffect(() => {
+    if (status !== "authenticated") return;
+
+    let active = true;
+
+    const sendHeartbeat = async () => {
+      try {
+        await authApi.heartbeat();
+      } catch (error) {
+        if (!active) return;
+
+        if (error instanceof ApiError && error.status === 401) {
+          signedOut(SESSION_ENDED);
+        } else {
+          console.error("Heartbeat failed:", error);
+        }
+      }
+    };
+
+    void sendHeartbeat();
+
+    const interval = window.setInterval(() => {
+      void sendHeartbeat();
+    }, 5000);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [status, signedOut]);
 
   const value = useMemo<AuthValue>(
     () => ({
@@ -59,27 +97,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       notice,
       errorMessage,
+
       login: async (email, password) => {
-        const me = await authApi.login(email, password); // throws ApiError on bad credentials
+        const me = await authApi.login(email, password);
+
         setUser(me);
         setNotice("");
+        setErrorMessage("");
         setStatus("authenticated");
       },
+
       register: async (input) => {
         const me = await authApi.register(input);
+
         setUser(me);
         setNotice("");
+        setErrorMessage("");
         setStatus("authenticated");
       },
+
       logout: async () => {
         try {
           await authApi.logout();
         } catch {
-          // Even if the server can't be reached, leave the app in a logged-out state.
+          // Continue logging out locally if the server is unavailable.
         }
+
         signedOut();
       },
+
       refresh: () => checkSession(SESSION_ENDED),
+
       retry: async () => {
         setStatus("loading");
         await checkSession();
@@ -88,5 +136,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [status, user, notice, errorMessage, signedOut, checkSession]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }

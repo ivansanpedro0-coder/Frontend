@@ -1,54 +1,17 @@
+import { useEffect, useState } from "react";
 import { useAuth } from "../auth/useAuth";
-import UserBar from "./UserBar";
-
-// What a normal (non-admin) user sees: their own account only.
-export default function UserHome() {
-  const { user } = useAuth();
-  if (!user) return null;
-
-  const rows: [string, string][] = [
-    ["First name", user.first_name],
-    ["Last name", user.last_name],
-    ["Email", user.email],
-    ["Phone", user.phone_number || "—"],
-    ["Member since", user.date ? user.date.slice(0, 10) : "—"],
-  ];
-
-  return (
-    <div className="page">
-      <UserBar />
-
-      <header className="top">
-        <div>
-          <span className="eyebrow">MY ACCOUNT</span>
-          <h1>Welcome, {user.first_name}</h1>
-          <p className="sub">You are signed in with standard access.</p>
-        </div>
-      </header>
-
-      <section className="users-section">
-        <div className="section-heading">
-          <div>
-            <h2>Your details</h2>
-            <p>Only an administrator can add, edit or remove accounts.</p>
-          </div>
-        </div>
-
-        <dl className="profile-grid">
-          {rows.map(([label, value]) => (
-            <div className="profile-item" key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-          <div className="profile-item">
-            <dt>Role</dt>
-            <dd>
-              <span className={`role-badge ${user.role}`}>{user.role}</span>
-            </dd>
-          </div>
-        </dl>
-      </section>
-    </div>
-  );
+const links=[{title:"MAIN",items:[["Dashboard","/member/dashboard"],["Profile","/member/profile"],["Messages","/member/messages"],["Support","/member/support"]]},{title:"TRANSACTIONS",items:[["Pay Bills","/member/pay-bills"],["Transfer","/member/transfer"],["Transaction History","/member/transactions"]]},{title:"ACCOUNT",items:[["Activity Logs","/member/logs"],["Settings","/member/settings"]]}] as const;
+const titles:Record<string,string>=Object.fromEntries(links.flatMap(g=>g.items.map(([n,p])=>[p,n])));
+export default function UserHome(){
+ const {user,logout}=useAuth();const [path,setPath]=useState(window.location.pathname.startsWith("/member/")?window.location.pathname:"/member/dashboard");const [busy,setBusy]=useState(false);
+ useEffect(()=>{const pop=()=>setPath(window.location.pathname);window.addEventListener("popstate",pop);return()=>window.removeEventListener("popstate",pop);},[]);
+ if(!user)return null;const navigate=(p:string)=>{window.history.pushState({},"",p);setPath(p);};
+ const title=titles[path]??"Dashboard";const initials=`${user.first_name[0]??""}${user.last_name[0]??""}`.toUpperCase();
+ const profile=[["First name",user.first_name],["Last name",user.last_name],["Email",user.email],["Phone number",user.phone_number||"—"],["Date",user.date?user.date.slice(0,10):"—"]];
+ return <div className="dash-shell member-shell"><aside className="dash-sidebar"><div className="brand-mark"><span>SR</span><div><b>STO ROSARIO</b><small>MEMBER PORTAL</small></div></div>{links.map(g=><div className="nav-group" key={g.title}><small>{g.title}</small>{g.items.map(([label,url])=><button key={url} className={`nav-link ${path===url?"selected":""}`} onClick={()=>navigate(url)}><span className="nav-dot"/>{label}</button>)}</div>)}<button className="nav-link logout-link" disabled={busy} onClick={async()=>{setBusy(true);await logout();}}>↪ {busy?"Signing out…":"Logout"}</button></aside>
+ <main className="dash-main"><header className="dash-topbar"><div><span className="crumb">STO ROSARIO / MEMBER</span><h1>{title}</h1></div><div className="top-user"><span className="top-avatar">{initials}</span><div><b>{user.first_name} {user.last_name}</b><small>Member account</small></div></div></header>
+ {path==="/member/dashboard"?<><div className="welcome-panel member-welcome"><div><span className="eyebrow">MEMBER PORTAL</span><h2>Welcome back, {user.first_name}!</h2><p>Manage your personal account and keep your information up to date.</p></div><button className="btn primary" onClick={()=>navigate("/member/profile")}>View my profile →</button></div><div className="dash-stats member-stats"><article><span>Account status</span><strong className="status-active">Active</strong><small>You are signed in securely</small></article><article><span>Account type</span><strong>Member</strong><small>Personal account access</small></article><article><span>Member since</span><strong className="date-stat">{user.date?user.date.slice(0,10):"—"}</strong><small>Registration date</small></article></div><div className="member-columns"><section className="dash-panel"><div className="panel-head"><div><h2>Quick actions</h2><p>Shortcuts to your account.</p></div></div><div className="quick-actions"><button onClick={()=>navigate("/member/profile")}><span>◎</span><b>My profile</b><small>View personal details</small></button><button onClick={()=>navigate("/member/transactions")}><span>↗</span><b>Transactions</b><small>View transaction history</small></button><button onClick={()=>navigate("/member/support")}><span>?</span><b>Get support</b><small>Contact the administrator</small></button></div></section><section className="dash-panel"><div className="panel-head"><div><h2>Account details</h2><p>Your registered information.</p></div><button className="text-action" onClick={()=>navigate("/member/profile")}>View profile</button></div><div className="member-preview">{profile.slice(0,3).map(([k,v])=><div className="detail-row" key={k}><small>{k}</small><b>{v}</b></div>)}</div></section></div></>:
+ path==="/member/profile"?<section className="dash-panel"><div className="panel-head"><div><h2>My profile</h2><p>Your personal account information.</p></div></div><div className="profile-grid">{profile.map(([k,v])=><div className="profile-item" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</div><p className="muted-note">To change your profile information, contact an administrator. Self-service profile editing is not enabled by the current backend.</p></section>:
+ <section className="dash-panel unavailable-panel"><div className="feature-icon">◈</div><h2>{title}</h2><p>This page is included in your member navigation, but it is not connected to a working backend feature yet.</p><p className="muted-note">Your current database contains account records only. Payments, transfers, transaction history, support, messages, activity logs, and notifications require additional database tables and secured API endpoints. No sample financial activity or fake payment confirmations are shown.</p></section>}
+ </main></div>;
 }
