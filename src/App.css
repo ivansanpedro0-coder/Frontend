@@ -1,0 +1,848 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+button, input {
+  font: inherit;
+}
+
+.page {
+  max-width: 1200px;
+  margin: auto;
+  padding: 48px 28px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+  gap: 20px;
+}
+
+.eyebrow {
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.top h1 {
+  font-size: 32px;
+  margin: 8px 0;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.sub {
+  color: #64748b;
+  margin: 0;
+  font-size: 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-bottom: 35px;
+}
+
+.stat-card {
+  background: white;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.stat-card span,
+.stat-card small {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+.users-section {
+  background: white;
+  padding: 25px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.section-heading p {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.toolbar {
+  margin: 22px 0;
+}
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 0 14px;
+  max-width: 450px;
+}
+
+.search-wrap span {
+  font-size: 22px;
+  color: #94a3b8;
+}
+
+.search {
+  border: none;
+  outline: none;
+  padding: 12px 0;
+  width: 100%;
+  background: transparent;
+}
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #4f46e5;
+  color: white;
+}
+
+.primary:hover {
+  background: #4338ca;
+}
+
+.ghost {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.ghost:hover {
+  background: #e2e8f0;
+}
+
+.danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.danger:hover {
+  background: #fecaca;
+}
+
+.solid {
+  background: #dc2626;
+  color: white;
+}
+
+.card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+}
+
+th, td {
+  padding: 16px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+}
+
+tbody tr:hover {
+  background: #fafaff;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0e7ff;
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cell-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.small {
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+.empty {
+  padding: 45px 20px;
+  text-align: center;
+  color: #64748b;
+}
+
+.empty h3 {
+  color: #0f172a;
+}
+
+.empty-icon {
+  font-size: 35px;
+}
+
+.alert {
+  padding: 14px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+.error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.link {
+  background: none;
+  border: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0f172a99;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border-radius: 15px;
+  padding: 28px;
+  box-shadow: 0 20px 50px #0002;
+}
+
+.modal h2 {
+  margin-top: 0;
+}
+
+.modal.small {
+  max-width: 400px;
+}
+
+.modal label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 17px;
+}
+
+.modal input {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+}
+
+.modal input:focus {
+  border-color: #6366f1;
+}
+
+.modal .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.hint {
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 200;
+  padding: 14px 20px;
+  border-radius: 9px;
+  color: white;
+  box-shadow: 0 8px 20px #0002;
+  font-size: 13px;
+}
+
+.toast.ok {
+  background: #16a34a;
+}
+
+.toast.error {
+  background: #dc2626;
+}
+
+@media (max-width: 650px) {
+  .page {
+    padding: 25px 14px;
+  }
+
+  .top h1 {
+    font-size: 25px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .users-section {
+    padding: 15px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+
+  th, td {
+    padding: 12px 9px;
+  }
+
+  .modal .row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .cell-actions {
+    flex-direction: column;
+  }
+}
+
+/* =================================
+   SOFT CHARCOAL DARK THEME
+================================= */
+
+html, body, #root {
+  min-height: 100vh;
+  background: #1b1c20;
+  color: #e4e4e7;
+}
+
+body {
+  background: #1b1c20;
+  color: #e4e4e7;
+}
+
+.page {
+  background: transparent;
+  color: #e4e4e7;
+  min-height: 100vh;
+}
+
+/* Summary cards */
+.stat-card {
+  background: #25262b;
+  border: 1px solid #383940;
+  color: #e4e4e7;
+}
+
+/* Main users section */
+.users-section {
+  background: #25262b;
+  border: 1px solid #383940;
+  color: #e4e4e7;
+}
+
+/* Text colors */
+h1, h2, h3, label {
+  color: #f1f1f3;
+}
+
+/* index.css loads after this file and sets dark heading colors on light-mode
+   computers. The #root prefix makes these light heading colors always win. */
+#root h1, #root h2, #root h3 {
+  color: #f1f1f3;
+}
+
+p, .sub, .stat-card span,
+.stat-card small, .section-heading p,
+.hint, .empty {
+  color: #a1a1aa;
+}
+
+/* Search bar */
+.search-wrap {
+  background: #1d1e23;
+  border: 1px solid #41424a;
+}
+
+.search {
+  background: transparent;
+  color: #f4f4f5;
+}
+
+.search::placeholder {
+  color: #85858f;
+}
+
+/* Table container */
+.card {
+  background: #222329;
+  border: 1px solid #383940;
+}
+
+/* Table header */
+th {
+  background: #2b2c32;
+  color: #c4c4cc;
+}
+
+/* Table cells */
+td {
+  color: #e4e4e7;
+  border-bottom: 1px solid #383940;
+}
+
+/* Table hover */
+tbody tr:hover {
+  background: #303138;
+}
+
+/* Avatar */
+.avatar {
+  background: #353b5c;
+  color: #a5b4fc;
+}
+
+/* Buttons */
+.ghost {
+  background: #353640;
+  color: #e4e4e7;
+}
+
+.ghost:hover {
+  background: #454650;
+}
+
+.primary {
+  background: #4f46e5;
+  color: white;
+}
+
+.primary:hover {
+  background: #4338ca;
+}
+
+.danger {
+  background: #4a2428;
+  color: #fca5a5;
+}
+
+.danger:hover {
+  background: #632b30;
+}
+
+.solid {
+  background: #991b1b;
+  color: white;
+}
+
+/* Empty state */
+.empty {
+  background: #25262b;
+  border: 1px solid #383940;
+}
+
+.empty h3 {
+  color: #f1f1f3;
+}
+
+/* Modal */
+.modal {
+  background: #25262b;
+  color: #e4e4e7;
+  border: 1px solid #41424a;
+  box-shadow: 0 20px 50px #0006;
+}
+
+.modal input {
+  background: #1d1e23;
+  color: #f4f4f5;
+  border: 1px solid #41424a;
+}
+
+.modal input::placeholder {
+  color: #85858f;
+}
+
+.modal input:focus {
+  border-color: #818cf8;
+}
+
+/* Alerts */
+.alert.error {
+  background: #49262a;
+  color: #fca5a5;
+}
+
+/* Overlay */
+.overlay {
+  background: #000000aa;
+}
+
+/* Toasts */
+.toast.ok {
+  background: #166534;
+}
+
+.toast.error {
+  background: #991b1b;
+}
+
+/* Smooth refresh animation */
+
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 115px;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.refresh-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.refresh-icon {
+  display: inline-block;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.refresh-btn.loading .refresh-icon {
+  animation: refreshSpin 0.8s linear infinite;
+}
+
+@keyframes refreshSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh-btn.loading .refresh-icon {
+    animation: none;
+  }
+}
+.role-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.role-badge.admin {
+  background: #353b5c;
+  color: #a5b4fc;
+}
+
+.role-badge.user {
+  background: #303b35;
+  color: #86efac;
+}
+
+/* Account role dropdown */
+
+.modal select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #41424a;
+  border-radius: 8px;
+  background: #1d1e23;
+  color: #e4e4e7;
+  outline: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.modal select:focus {
+  border-color: #818cf8;
+}
+
+.modal select option {
+  background: #25262b;
+  color: #e4e4e7;
+}
+
+/* =================================
+   LOGIN + SESSION UI
+================================= */
+
+.screen-center {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+}
+
+.login-card {
+  max-width: 420px;
+  text-align: left;
+}
+
+.login-card h2 {
+  margin: 6px 0 4px;
+}
+
+.login-sub {
+  margin-bottom: 20px;
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 15px;
+}
+
+.alert.info {
+  background: #232a4a;
+  color: #a5b4fc;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #383940;
+  border-top-color: #818cf8;
+  border-radius: 50%;
+  animation: refreshSpin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+.userbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 28px;
+  text-align: left;
+}
+
+.userbar .who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.userbar .who strong {
+  font-size: 13px;
+  color: #f1f1f3;
+}
+
+.userbar .who small {
+  font-size: 12px;
+  color: #a1a1aa;
+}
+
+@media (max-width: 650px) {
+  .userbar .who {
+    display: none;
+  }
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin: 22px 0 0;
+  text-align: left;
+}
+
+.profile-item {
+  background: #222329;
+  border: 1px solid #383940;
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.profile-item dt {
+  font-size: 12px;
+  color: #a1a1aa;
+  margin-bottom: 6px;
+}
+
+.profile-item dd {
+  margin: 0;
+  font-weight: 600;
+  color: #f1f1f3;
+  word-break: break-word;
+}
+
+@media (max-width: 650px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Keep wide tables inside the screen on phones (table scrolls inside its card). */
+.page {
+  width: 100%;
+  min-width: 0;
+}
+
+.card {
+  overflow-x: auto;
+}
+
+@media (max-width: 650px) {
+  .role-badge {
+    padding: 4px 9px;
+  }
+}
+
+.login-card .alert {
+  font-size: 14px;
+}
+
+
+/* Login and public registration tabs */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  margin: 18px 0 22px;
+  border: 1px solid #383940;
+  border-radius: 10px;
+  background: #1d1e23;
+}
+
+.auth-tab {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  color: #a1a1aa;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.auth-tab.active {
+  color: #fff;
+  background: #4f46e5;
+}
+
+.auth-name-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.auth-security-note {
+  margin-top: 14px !important;
+  color: #a1a1aa;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .auth-name-row { grid-template-columns: 1fr; gap: 0; }
+}

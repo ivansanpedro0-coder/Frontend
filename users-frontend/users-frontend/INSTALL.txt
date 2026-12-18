@@ -1,0 +1,149 @@
+=====================================================================
+ USER MANAGER FRONTEND - INSTALLATION GUIDE
+=====================================================================
+A React + TypeScript + Vite web app for your Express/PostgreSQL
+backend. It lets you list, search, add, edit and delete users
+(calls /api/users on your backend).
+
+WHAT IS IN THIS ZIP
+  src/            Source code (React + TypeScript)
+  dist/           ALREADY-COMPILED production build (ready to host)
+  .env            Backend URL setting (VITE_API_URL)
+  schema.sql      Database table definition (only if you need it)
+  INSTALL.txt     This file
+
+---------------------------------------------------------------------
+ STEP 0 - REQUIREMENTS
+---------------------------------------------------------------------
+ - Node.js 18 or newer (https://nodejs.org)  -> check:  node -v
+ - npm (comes with Node)                      -> check:  npm -v
+ - Your backend (Server.zip) and its database
+
+---------------------------------------------------------------------
+ STEP 1 - START THE BACKEND FIRST
+---------------------------------------------------------------------
+ 1. Unzip Server.zip and open a terminal in the "Server" folder.
+ 2. Make sure Server/.env contains:
+        DATABASE_URL=postgresql://...your database url...
+        PORT=3000
+        BCRYPT_SALT_ROUNDS=10
+        CORS_ORIGIN=http://localhost:5173
+    CORS_ORIGIN must be the address the frontend runs on
+    (http://localhost:5173 for development). If you host the
+    frontend elsewhere, put that exact address here instead.
+ 3. Install and run:
+        npm install
+        npm run dev
+ 4. You should see:  "Server running at http://localhost:3000"
+    Test it: open http://localhost:3000/health in a browser.
+    Expected: {"success":true,"message":"API is running."}
+
+ If the table "users_info" does not exist in your database, run
+ schema.sql in your database's SQL editor (Supabase: SQL Editor).
+
+---------------------------------------------------------------------
+ STEP 2 - INSTALL THE FRONTEND
+---------------------------------------------------------------------
+ 1. Unzip this package and open a terminal inside "users-frontend".
+ 2. Check the file ".env". It must point to your backend:
+        VITE_API_URL=http://localhost:3000
+    (No trailing slash. Change the port if your backend uses another.)
+ 3. Install dependencies:
+        npm install
+
+---------------------------------------------------------------------
+ STEP 3A - RUN IN DEVELOPMENT MODE (recommended to try it out)
+---------------------------------------------------------------------
+        npm run dev
+ Open  http://localhost:5173  in your browser.
+ The page reloads automatically when you edit files in src/.
+ (Port 5173 is fixed on purpose: it matches the backend's CORS
+  setting. If the port is busy, close whatever uses it.)
+
+---------------------------------------------------------------------
+ STEP 3B - COMPILE (BUILD) FOR PRODUCTION
+---------------------------------------------------------------------
+        npm run build
+ This type-checks the code and creates the folder "dist/" with
+ plain HTML/CSS/JS files. (A build is already included in this zip.)
+
+ Preview the compiled build locally:
+        npm run preview
+ Open http://localhost:5173
+
+ IMPORTANT: VITE_API_URL is baked into the build at compile time.
+ If you change .env, run "npm run build" again.
+
+---------------------------------------------------------------------
+ STEP 4 - DEPLOY THE COMPILED SITE (optional)
+---------------------------------------------------------------------
+ Upload the CONTENTS of "dist/" to any static host (Netlify, Vercel,
+ Cloudflare Pages, GitHub Pages, Nginx, Apache, ...).
+ Before building for production:
+   a) Set VITE_API_URL in .env to your PUBLIC backend URL, e.g.
+          VITE_API_URL=https://api.yourdomain.com
+   b) Run  npm run build
+   c) On the backend set CORS_ORIGIN to your frontend's public URL,
+      e.g.   CORS_ORIGIN=https://app.yourdomain.com
+      then restart the backend.
+ Note: the app is a single page and uses no routes, so no special
+ rewrite rules are needed.
+
+---------------------------------------------------------------------
+ HOW TO USE THE APP
+---------------------------------------------------------------------
+ - "+ Add user"   : opens a form. Required: first name, last name,
+                    email, password (8-72 characters).
+                    Optional: phone, date (defaults to today).
+ - Search box     : filters by name, email or phone.
+ - Edit           : change any field. Leave password empty to keep
+                    the current one.
+ - Delete         : asks for confirmation, then removes the user.
+ - Refresh        : reloads the list from the backend.
+ Validation messages from the backend (e.g. "email already exists")
+ are shown inside the form.
+
+---------------------------------------------------------------------
+ API ENDPOINTS USED
+---------------------------------------------------------------------
+   GET    /api/users        list users
+   POST   /api/users        create user
+   PUT    /api/users/:id    update user
+   DELETE /api/users/:id    delete user
+   GET    /health           (connectivity check)
+
+---------------------------------------------------------------------
+ TROUBLESHOOTING
+---------------------------------------------------------------------
+ "Cannot reach the server at http://localhost:3000"
+     -> Backend is not running, or VITE_API_URL has the wrong
+        address/port. Check Step 1 and the .env file.
+
+ Browser console shows a CORS error
+     -> CORS_ORIGIN in the backend .env does not exactly match the
+        address in your browser bar (protocol + host + port).
+        Restart the backend after changing it.
+
+ "Port 5173 is already in use"
+     -> Close the other program using it (another dev server).
+
+ Backend fails: "DATABASE_URL is missing" / connection errors
+     -> Check Server/.env. Run the backend from inside the Server
+        folder so the .env file is found.
+
+ "relation users_info does not exist"
+     -> Run schema.sql in your database.
+
+ "npm install" fails
+     -> Update Node.js to version 18+; delete node_modules and
+        package-lock.json, then try again.
+
+---------------------------------------------------------------------
+ SECURITY NOTES
+---------------------------------------------------------------------
+ - The backend currently has NO authentication: anyone who can
+   reach it can list, edit and delete users. Add login/authorization
+   before putting it on the public internet.
+ - Never commit .env files with real database passwords to Git or
+   share them. If a database password was ever shared, rotate it.
+=====================================================================
