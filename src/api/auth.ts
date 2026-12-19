@@ -1,10 +1,11 @@
 
 import type { User } from "../types";
-import { request, TAB_SESSION_KEY } from "./users";
+import { request, TAB_SESSION_KEY, TAB_TOKEN_KEY } from "./users";
 
 interface AuthResponse {
   data: User;
   tabSessionId: string;
+  accessToken: string;
 }
 
 const saveTabSession = (tabSessionId: string) => {
@@ -13,6 +14,12 @@ const saveTabSession = (tabSessionId: string) => {
   }
 
   sessionStorage.setItem(TAB_SESSION_KEY, tabSessionId);
+};
+
+const saveTabAuth = (response: AuthResponse) => {
+  saveTabSession(response.tabSessionId);
+  if (!response.accessToken) throw new Error("The server did not return a tab access token.");
+  sessionStorage.setItem(TAB_TOKEN_KEY, response.accessToken);
 };
 
 export const login = async (
@@ -24,7 +31,7 @@ export const login = async (
     body: JSON.stringify({ email, password }),
   });
 
-  saveTabSession(response.tabSessionId);
+  saveTabAuth(response);
   return response.data;
 };
 
@@ -42,7 +49,7 @@ export const register = async (input: RegisterInput): Promise<User> => {
     body: JSON.stringify(input),
   });
 
-  saveTabSession(response.tabSessionId);
+  saveTabAuth(response);
   return response.data;
 };
 
@@ -51,6 +58,7 @@ export const logout = async (): Promise<void> => {
     await request("/api/auth/logout", { method: "POST" });
   } finally {
     sessionStorage.removeItem(TAB_SESSION_KEY);
+    sessionStorage.removeItem(TAB_TOKEN_KEY);
   }
 };
 

@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import * as authApi from "../api/auth";
 import { ApiError, setUnauthorizedHandler } from "../api/users";
@@ -8,6 +8,8 @@ import { AuthContext } from "./AuthContext";
 import type { AuthStatus, AuthValue } from "./AuthContext";
 
 const SESSION_ENDED = "Your session has ended. Please log in again.";
+const SESSION_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
+const HEARTBEAT_INTERVAL_MS = 15 * 1000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
@@ -59,13 +61,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [signedOut]);
 
-  // Send a heartbeat every 5 seconds while authenticated.
+  // Keep the session alive only while the user is actively using the app.
+  // Two minutes without interaction signs the user out on this tab.
   useEffect(() => {
     if (status !== "authenticated") return;
 
     let active = true;
+    let lastActivityAt = Date.now();
+    let lastHeartbeatAt = 0;
 
-    const sendHeartbeat = async () => {
+    const markActivity = () => {
+      lastActivityAt = Date.now();
+    };
+
+    const activityEvents = ["pointerdown", "keydown", "touchstart", "scroll"] as const;
+    activityEvents.forEach((eventName) =>
+      window.addEventListener(eventName, markActivity, { passive: true })
+    );
+
+    const checkSessionActivity = async () => {
+      if (!active) return;
+
+      if (Date.now() - lastActivityAt >= SESSION_IDLE_TIMEOUT_MS) {
+        signedOut(SESSION_ENDED);
+        return;
+      }
+
+      if (Date.now() - lastHeartbeatAt < HEARTBEAT_INTERVAL_MS) return;
+      lastHeartbeatAt = Date.now();
+
       try {
         await authApi.heartbeat();
       } catch (error) {
@@ -79,15 +103,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    void sendHeartbeat();
-
+    void checkSessionActivity();
     const interval = window.setInterval(() => {
-      void sendHeartbeat();
+      void checkSessionActivity();
     }, 5000);
 
     return () => {
       active = false;
       window.clearInterval(interval);
+      activityEvents.forEach((eventName) =>
+        window.removeEventListener(eventName, markActivity)
+      );
     };
   }, [status, signedOut]);
 

@@ -6,6 +6,7 @@ const BASE =
   "http://localhost:3000";
 
 export const TAB_SESSION_KEY = "sto_rosario_tab_session";
+export const TAB_TOKEN_KEY = "sto_rosario_tab_token";
 
 export class ApiError extends Error {
   status: number;
@@ -35,6 +36,10 @@ export async function request<T>(
     typeof sessionStorage !== "undefined"
       ? sessionStorage.getItem(TAB_SESSION_KEY)
       : null;
+  const tabToken =
+    typeof sessionStorage !== "undefined"
+      ? sessionStorage.getItem(TAB_TOKEN_KEY)
+      : null;
 
   try {
     res = await fetch(`${BASE}${path}`, {
@@ -42,9 +47,8 @@ export async function request<T>(
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        ...(tabSessionId
-          ? { "X-Tab-Session": tabSessionId }
-          : {}),
+        ...(tabSessionId ? { "X-Tab-Session": tabSessionId } : {}),
+        ...(tabToken ? { Authorization: `Bearer ${tabToken}` } : {}),
         ...(options.headers || {}),
       },
     });
@@ -120,3 +124,4 @@ export const checkHealth = async (): Promise<boolean> => {
     return false;
   }
 };
+

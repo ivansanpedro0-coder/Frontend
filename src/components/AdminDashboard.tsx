@@ -4,6 +4,8 @@ import type { User, UserForm } from "../types";
 import * as api from "../api/users";
 import { useAuth } from "../auth/useAuth";
 import UserModal from "./UserModal";
+import AdminModule from "./AdminModule";
+import { openMemberConversation } from "./Messenger";
 
 import type { LucideIcon } from "lucide-react";
 import {
@@ -500,6 +502,13 @@ export default function AdminDashboard() {
                           <div className="cell-actions">
                             <button
                               className="btn small ghost"
+                              onClick={() => { openMemberConversation(u); navigate("/admin/messages"); }}
+                              title={`Message ${u.first_name} ${u.last_name}`}
+                            >
+                              <MessageSquare size={14} /> Message
+                            </button>
+                            <button
+                              className="btn small ghost"
                               onClick={() => setModal({ user: u })}
                             >
                               Edit
@@ -522,52 +531,7 @@ export default function AdminDashboard() {
             )}
           </section>
         ) : (
-          <section className="dash-panel unavailable-panel">
-            <div className="feature-icon">
-              <Building2 size={27} />
-            </div>
-
-            <h2>{activeTitle}</h2>
-
-            <p>
-              This section is part of the dashboard navigation, but it is not
-              connected to a backend feature yet.
-            </p>
-
-            <p className="muted-note">
-              The current database schema supports account management only.
-              Transactions, payments, transfers, support tickets, messages,
-              activity logs, and notifications need their own tables and
-              secured API endpoints before they can display real data or
-              perform actions.
-            </p>
-
-            {path === "/admin/profile" && me && (
-              <div className="profile-grid">
-                <div className="profile-item">
-                  <dt>Name</dt>
-                  <dd>
-                    {me.first_name} {me.last_name}
-                  </dd>
-                </div>
-
-                <div className="profile-item">
-                  <dt>Email</dt>
-                  <dd>{me.email}</dd>
-                </div>
-
-                <div className="profile-item">
-                  <dt>Phone</dt>
-                  <dd>{me.phone_number || "—"}</dd>
-                </div>
-
-                <div className="profile-item">
-                  <dt>Account role</dt>
-                  <dd>Administrator</dd>
-                </div>
-              </div>
-            )}
-          </section>
+          <AdminModule key={path} path={path} me={me} />
         )}
       </main>
 
@@ -578,7 +542,6 @@ export default function AdminDashboard() {
           onSubmit={save}
         />
       )}
-
       {confirmDelete && (
         <div
           className="overlay"
